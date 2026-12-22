@@ -146,7 +146,12 @@ class MyObtainTokenPairView(TokenObtainPairView):
             and "refresh" in response.data
         ):
             refresh_token = response.data.pop("refresh")
-            set_refresh_cookie(response, refresh_token)
+            remember = request.data.get("remember", True)
+            if isinstance(remember, str):
+                remember = remember.strip().lower() not in (
+                    "false", "0", "off", "no", ""
+                )
+            set_refresh_cookie(response, refresh_token, persistent=bool(remember))
         return response
 
 

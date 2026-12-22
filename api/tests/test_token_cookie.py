@@ -63,8 +63,23 @@ class LoginSetsCookieTests(RefreshCookieTestBase):
         self.assertEqual(morsel["path"], "/api/login/")
         # Test runs have DEBUG=False -> Secure must be present.
         self.assertEqual(morsel["secure"], True)
-        # Max-Age mirrors REFRESH_TOKEN_LIFETIME = 14 days.
-        self.assertEqual(int(morsel["max-age"]), 14 * 24 * 3600)
+        # Max-Age mirrors REFRESH_TOKEN_LIFETIME = 90 days.
+        self.assertEqual(int(morsel["max-age"]), 90 * 24 * 3600)
+
+    def test_login_with_remember_false_sets_session_cookie(self):
+        res = self.client.post(
+            LOGIN_URL,
+            {
+                "email": "cookie-user@example.com",
+                "password": PASSWORD,
+                "remember": "false",
+            },
+            format="json",
+        )
+        self.assertEqual(res.status_code, 200)
+        morsel = res.cookies["refresh_token"]
+        self.assertEqual(morsel["max-age"], "")
+        self.assertEqual(morsel["httponly"], True)
 
     def test_login_sets_secure_false_under_debug(self):
         with override_settings(DEBUG=True):

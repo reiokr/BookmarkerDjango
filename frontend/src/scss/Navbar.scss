@@ -94,6 +94,25 @@
   }
 }
 
+
+.install-app-btn {
+  background: transparent;
+  color: $acc-color;
+  margin-right: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid $border-accent;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: $radius-sm;
+  transition: $cubic1;
+  white-space: nowrap;
+
+  &:hover {
+    background: $acc-muted;
+  }
+}
+
 /* Dropdown Button */
 .dropbtn {
   background: transparent;

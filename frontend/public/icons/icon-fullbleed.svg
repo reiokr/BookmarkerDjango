@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="YTbookmarks">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#252c3b"/>
+      <stop offset="0.55" stop-color="#151a24"/>
+      <stop offset="1" stop-color="#0b0d12"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.1" r="0.85">
+      <stop offset="0" stop-color="#f0a030" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#f0a030" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffc45c"/>
+      <stop offset="0.5" stop-color="#f0a030"/>
+      <stop offset="1" stop-color="#c97c12"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="ribbonShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+  </defs>
+
+  <!-- full-bleed background for maskable / Apple touch icons -->
+  <rect width="512" height="512" fill="url(#tile)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+
+  <!-- keep the mark inside the 80% safe zone -->
+  <g transform="translate(256 256) scale(0.8) translate(-256 -256)">
+    <ellipse cx="256" cy="250" rx="150" ry="120" fill="#f0a030" opacity="0.16" filter="url(#soft)"/>
+
+    <path d="M172 96H340C356.569 96 370 109.431 370 126V424L256 346L142 424V126C142 109.431 155.431 96 172 96Z"
+          fill="url(#ribbon)" filter="url(#ribbonShadow)"/>
+    <path d="M172 96H340C356.569 96 370 109.431 370 126V250L142 250V126C142 109.431 155.431 96 172 96Z"
+          fill="url(#sheen)"/>
+
+    <path d="M234 192L234 276L306 234Z" fill="#11141b" stroke="#11141b" stroke-width="18"
+          stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

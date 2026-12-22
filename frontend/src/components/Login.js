@@ -15,6 +15,7 @@ const Login = ({ auth, err,success, loginUser }) => {
         const data = new FormData(e.currentTarget)
         data.append('email', data.get('email'))
         data.append('password', data.get('password'))
+        data.set('remember', data.get('remember') === 'on')
         loginUser(data)
     }
 // console.log(err)
@@ -50,6 +51,7 @@ const Login = ({ auth, err,success, loginUser }) => {
                         type="checkbox"
                         name="remember"
                         id="rememberme"
+                        defaultChecked
                     />
                     <label htmlFor="rememberme">{t('remember_me')}</label>
                 </div>

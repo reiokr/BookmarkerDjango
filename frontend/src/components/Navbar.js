@@ -9,6 +9,7 @@ import { clearPlayer } from '../actions/playerActions'
 import { closeVideo, clearVideo, clearList } from '../actions/ytvActions'
 import { useTranslation } from 'react-i18next'
 import LocaleButton from './LocaleButton'
+import InstallAppButton from './InstallAppButton'
 
 const Navbar = ({
     auth,
@@ -106,6 +107,7 @@ const Navbar = ({
                     {!auth.isAuthenticated ? guestLinks : authLinks}
                 </div>
                 <Menu toggleMenu={toggleMenu} />
+                <InstallAppButton />
                 <LocaleButton />
             </div>
         </div>

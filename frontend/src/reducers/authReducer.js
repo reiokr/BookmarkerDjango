@@ -2,6 +2,7 @@ import {
     USER_LOADED,
     USER_LOADING,
     LOGIN_SUCCESS,
+    TOKEN_REFRESHED,
     LOGOUT_SUCCESS,
     SIGN_UP,
     UPDATE_USER_DATA,
@@ -54,6 +55,7 @@ export default function (state = initialState, action) {
             return {
                 ...state,
                 isAuthenticated: null,
+                isLoading: false,
             };
         case USER_LOADED:
             return {
@@ -86,11 +88,17 @@ export default function (state = initialState, action) {
         case LOGIN_SUCCESS:
             return {
                 ...state,
-                token: localStorage.setItem(
-                    'token',
-                    JSON.stringify(action.payload)
-                ),
+                token: action.payload,
+                isAuthenticated: true,
                 isLoading: false,
+            };
+        case TOKEN_REFRESHED:
+            return {
+                ...state,
+                token: {
+                    ...(state.token || {}),
+                    access: action.payload,
+                },
             };
         case LOGOUT_SUCCESS:
             localStorage.removeItem('token');

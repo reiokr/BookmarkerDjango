@@ -98,10 +98,10 @@ REST_FRAMEWORK = {
 
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(days=1),
-    # Roadmap step [2.3]: refresh tokens live 14 days, not 90. Users
-    # re-login biweekly by design -- a stolen refresh token expires fast,
-    # and rotation+blacklist (below) kill replayed ones even sooner.
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=14),
+    # Local convenience: the HttpOnly refresh cookie lives 90 days and is
+    # rotated (sliding) on every refresh, so a local user stays signed in
+    # as long as they open the app at least once every 90 days.
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=90),
     'ROTATE_REFRESH_TOKENS': True,
     'BLACKLIST_AFTER_ROTATION': True,
     'UPDATE_LAST_LOGIN': False,

@@ -3,6 +3,7 @@ import jwt from "jwt-decode";
 import {
   USER_LOADED,
   LOGIN_SUCCESS,
+  TOKEN_REFRESHED,
   LOGIN_FAIL,
   USER_NOT_ACTIVE,
   LOGOUT_SUCCESS,
@@ -39,62 +40,99 @@ const tokenConfig = (getState, method, data) => {
   return config;
 };
 
+let refreshPromise = null;
+
+const saveAccessToken = (access) => {
+  const stored = JSON.parse(localStorage.getItem("token")) || {};
+  delete stored.refresh;
+  stored.access = access;
+  localStorage.setItem("token", JSON.stringify(stored));
+};
+
+// Single-flight refresh: concurrent calls share one POST so a rotating
+// cookie is never replayed (which would 401 due to BLACKLIST_AFTER_ROTATION).
+const refreshAccessToken = () => {
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .post(`/api/login/refresh/`, {}, { withCredentials: true })
+      .then((res) => {
+        const access = res.data?.access;
+        if (!access) throw new Error("Refresh response missing access token");
+        saveAccessToken(access);
+        return access;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
+
+const isTokenExpired = (token) => {
+  try {
+    const { exp } = jwt(token);
+    return !exp || exp <= Math.floor(Date.now() / 1000) + 60;
+  } catch (e) {
+    return true;
+  }
+};
+
 const loadUser = () => async (dispatch, getState) => {
-  const accessToken = getState().auth.token?.access;
-  if (accessToken) {
-    const user = jwt(accessToken);
-    // User loading in process
-    dispatch({ type: "USER_LOADING" });
-    // Fetch user data from database
+  let accessToken = getState().auth.token?.access;
+
+  // Refresh proactively when the access token is missing or about to
+  // expire; the HttpOnly refresh cookie keeps the local session alive.
+  if (!accessToken || isTokenExpired(accessToken)) {
     try {
-      const res = await axios(
-        `/api/users/${user.user_id}`,
-        tokenConfig(getState, "get"),
-      );
-      // console.log(res.data)
-      dispatch(returnSuccess(res.data, res.status, "SIGNUP_SUCCESS"));
-      if (res.data) {
-        // Roadmap step [2.2] option (a): the refresh token lives in an
-        // HttpOnly SameSite=Lax cookie -- it is never read from storage
-        // and never sent in a body. The backend rotates the cookie on
-        // every successful refresh; only the new ACCESS token comes back.
-        try {
-          const refreshResult = await axios.post(
-            `/api/login/refresh/`,
-            {},
-            tokenConfig(getState, "post"),
-          );
-          const stored = JSON.parse(localStorage.getItem("token")) || {};
-          delete stored.refresh;
-          stored.access = refreshResult.data.access;
-          localStorage.setItem("token", JSON.stringify(stored));
-        } catch (refreshErr) {
-          // Cookie missing / expired / blacklisted: keep using the
-          // current access token until it lapses, same semantics as the
-          // pre-migration opportunistic refresh.
-        }
-      }
-      dispatch({ type: USER_LOADED, payload: res.data });
-      if (res.data?.options?.theme !== undefined) {
-        applyThemeToDocument(res.data.options.theme);
-      }
-      if ((await res.data.categories.length) === 0) {
-        dispatch(updateCategories(["MyCategory"]));
-      }
-      if (!localStorage.getItem("activeCat")) {
-        dispatch(activeCategory(res.data.categories[0]));
-      }
-      // console.log(res.data)
-      if (!res.data.options) {
-        const data = {
-          theme: 1,
-          loclization: "en",
-          settings: {},
-        };
-        dispatch(updateUserOptions(data));
-      }
-    } catch (error) {
-      // console.log(error);
+      accessToken = await refreshAccessToken();
+      dispatch({ type: TOKEN_REFRESHED, payload: accessToken });
+    } catch (refreshErr) {
+      dispatch({ type: AUTH_ERROR });
+      return;
+    }
+  }
+
+  if (!accessToken) {
+    dispatch({ type: AUTH_ERROR });
+    return;
+  }
+
+  let user;
+  try {
+    user = jwt(accessToken);
+  } catch (e) {
+    dispatch({ type: AUTH_ERROR });
+    return;
+  }
+
+  dispatch({ type: "USER_LOADING" });
+  try {
+    const res = await axios(
+      `/api/users/${user.user_id}`,
+      tokenConfig(getState, "get"),
+    );
+    dispatch(returnSuccess(res.data, res.status, "SIGNUP_SUCCESS"));
+    dispatch({ type: USER_LOADED, payload: res.data });
+    if (res.data?.options?.theme !== undefined) {
+      applyThemeToDocument(res.data.options.theme);
+    }
+    if ((await res.data.categories.length) === 0) {
+      dispatch(updateCategories(["MyCategory"]));
+    }
+    if (!localStorage.getItem("activeCat")) {
+      dispatch(activeCategory(res.data.categories[0]));
+    }
+    if (!res.data.options) {
+      const data = {
+        theme: 1,
+        loclization: "en",
+        settings: {},
+      };
+      dispatch(updateUserOptions(data));
+    }
+  } catch (error) {
+    if (error.response?.status === 401) {
+      dispatch({ type: AUTH_ERROR });
     }
   }
 };
@@ -143,6 +181,7 @@ const loginUser = (data) => async (dispatch) => {
     method: "post",
     url: `api/login/`,
     data: data,
+    withCredentials: true,
   };
   try {
     dispatch({ type: "USER_LOADING" });
@@ -261,4 +300,5 @@ export {
   updateUserData,
   updateUserOptions,
   authError,
+  refreshAccessToken,
 };

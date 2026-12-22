@@ -67,9 +67,17 @@ def origin_allowed(request):
     return origin.rstrip("/") in _allowed_origins()
 
 
-def set_refresh_cookie(response, token_str):
-    """Attach the rotated/current refresh token as Set-Cookie."""
-    max_age = int(settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds())
+def set_refresh_cookie(response, token_str, persistent=True):
+    """Attach the rotated/current refresh token as Set-Cookie.
+
+    ``persistent`` (default) sets Max-Age from REFRESH_TOKEN_LIFETIME so the
+    cookie survives browser restarts; False produces a session cookie.
+    """
+    max_age = (
+        int(settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds())
+        if persistent
+        else None
+    )
     response.set_cookie(
         REFRESH_COOKIE_NAME,
         token_str,

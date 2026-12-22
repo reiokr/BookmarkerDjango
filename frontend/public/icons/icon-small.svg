@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="YTbookmarks">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262d3d"/>
+      <stop offset="1" stop-color="#0d1017"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="12" fill="url(#tile)"/>
+  <path d="M18 9H46C48.209 9 50 10.791 50 13V56L32 45L14 56V13C14 10.791 15.791 9 18 9Z"
+        fill="#f0a030"/>
+</svg>
