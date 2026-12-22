@@ -37,14 +37,14 @@ const getBookmarks = (category) => async (dispatch, getState) => {
             dispatch({ type: GET_BOOKMARKS, payload: res.data })
         }
     } catch (err) {
-        if (err.response.status === 401) {
+        if (err.response?.status === 401) {
             dispatch(authError())
         }
         dispatch({ type: GET_BOOKMARKS, payload: [] })
         dispatch(
             returnErrors(
-                err.response?.data,
-                err.response?.status,
+                err.response?.data || { detail: "Server ei vasta. Käivita BookmarkerDjango (./run.sh)." },
+                err.response?.status || 0,
                 'GET_BM_ERROR'
             )
         )
@@ -64,14 +64,14 @@ const addBookmark = (bookmark) => async (dispatch, getState) => {
             dispatch({ type: ADD_BM, payload: res.data })
         }
     } catch (err) {
-        if (err.response.status === 401) {
+        if (err.response?.status === 401) {
             dispatch(authError())
         }
         dispatch(stopLoading())
         dispatch(
             returnErrors(
-                await err.response?.data,
-                err.response?.status,
+                err.response?.data || { detail: "Server ei vasta. Käivita BookmarkerDjango (./run.sh)." },
+                err.response?.status || 0,
                 'ADD_BM_ERROR'
             )
         )
@@ -113,16 +113,16 @@ const filterBookmarks = (word, category) => async (dispatch, getState) => {
         })
         // console.log(res.data)
     } catch (err) {
-        if (err.response.status === 401) {
+        if (err.response?.status === 401) {
             dispatch(authError())
         }
         const action_data = { bookmarks: [], word: word }
-        if (err.response.status === 404) {
+        if (err.response?.status === 404) {
             dispatch({ type: SEARCH_ITEM, payload: action_data })
         }
         // console.log(err.response)
         dispatch(
-            returnErrors(err.response.data, err.response.status, 'FILTER_ERROR')
+            returnErrors(err.response?.data || { detail: "Server ei vasta. Käivita BookmarkerDjango (./run.sh)." }, err.response?.status || 0, 'FILTER_ERROR')
         )
     }
 }
@@ -135,8 +135,8 @@ const activeCategory = (category) => async (dispatch, getState) => {
     } catch (err) {
         dispatch(
             returnErrors(
-                err.response.data,
-                err.response.status,
+                err.response?.data || { detail: "Server ei vasta. Käivita BookmarkerDjango (./run.sh)." },
+                err.response?.status,
                 'CATEGORY_ERROR'
             )
         )
@@ -155,11 +155,11 @@ const deleteItem = (id, category) => async (dispatch, getState) => {
             dispatch(getBookmarks(category))
         }
     } catch (err) {
-        if (err.response.status === 401) {
+        if (err.response?.status === 401) {
             dispatch(authError())
         }
         dispatch(
-            returnErrors(err.response.data, err.response.status, 'DELETE_ERROR')
+            returnErrors(err.response?.data || { detail: "Server ei vasta. Käivita BookmarkerDjango (./run.sh)." }, err.response?.status || 0, 'DELETE_ERROR')
         )
     }
 }
@@ -169,7 +169,7 @@ const getVideo = (id) => async (dispatch, getState) => {
         const res = await axios('/api/bm/' + id, tokenConfig(getState))
         dispatch({ type: GET_VIDEO, payload: res.data })
     } catch (err) {
-        if (err.response.status === 401) {
+        if (err.response?.status === 401) {
             dispatch(authError())
         }
         console.log(err)
@@ -181,7 +181,7 @@ const rateVideo = (video_id) => async (dispatch, getState) => {
         const res = axios(`api/bm/rate/${video_id}`, tokenConfig(getState))
         console.log(res.status)
     } catch (err) {
-        if (err.response.status === 401) {
+        if (err.response?.status === 401) {
             dispatch(authError())
         }
         console.log(err)

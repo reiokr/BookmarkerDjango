@@ -171,7 +171,7 @@ const signUpUser = (data) => async (dispatch) => {
     // email could not be sent", which would be wrong here.
     dispatch({ type: SIGN_UP });
     dispatch(
-      returnErrors(err.response.data, err.response.status, "SIGNUP_ERROR"),
+      returnErrors(err.response?.data || { detail: "Server ei vasta. Käivita BookmarkerDjango (./run.sh)." }, err.response?.status || 0, "SIGNUP_ERROR"),
     );
   }
 };
@@ -199,7 +199,7 @@ const loginUser = (data) => async (dispatch) => {
     window.location = "/";
   } catch (err) {
     dispatch(
-      returnErrors(err.response.data, err.response.status, "LOGIN_ERROR"),
+      returnErrors(err.response?.data || { detail: "Server ei vasta. Käivita BookmarkerDjango (./run.sh)." }, err.response?.status || 0, "LOGIN_ERROR"),
     );
   }
 };
@@ -248,7 +248,7 @@ const updateCategories =
       dispatch(clearErrors());
     } catch (err) {
       dispatch(
-        returnErrors(err.response.data, err.response.status, "CATEGORY_ERROR"),
+        returnErrors(err.response?.data || { detail: "Server ei vasta. Käivita BookmarkerDjango (./run.sh)." }, err.response?.status || 0, "CATEGORY_ERROR"),
       );
     }
   };
@@ -266,7 +266,7 @@ const updateUserData = (userdata) => async (dispatch, getState) => {
     dispatch(returnSuccess(res.data, res.status, "UPDATE_USER_SUCCESS"));
   } catch (err) {
     dispatch(
-      returnErrors(err.response.data, err.response.status, "UPDATE_USER_ERROR"),
+      returnErrors(err.response?.data || { detail: "Server ei vasta. Käivita BookmarkerDjango (./run.sh)." }, err.response?.status || 0, "UPDATE_USER_ERROR"),
     );
   }
 };
@@ -280,7 +280,7 @@ const deleteUser = (id) => async (dispatch, getState) => {
     }
   } catch (err) {
     dispatch(
-      returnErrors(err.response.data, err.response.status, "DEL_USER_ERROR"),
+      returnErrors(err.response?.data || { detail: "Server ei vasta. Käivita BookmarkerDjango (./run.sh)." }, err.response?.status || 0, "DEL_USER_ERROR"),
     );
   }
 };

@@ -23,33 +23,43 @@ const ErrorAlert = ({ err, clearErrors, data }) => {
 
 
     useEffect(() => {
-      // console.log(err);
-        if (err.status) {
-            setOpen(true)
-            if (err.status === 500) setErrmsg(t('Server error'))
-            if (err.status === 504) setErrmsg(err.msg.detail)
-            if (err.status === 422) setErrmsg(err.msg.detail)
-            if (err.id === 'ADD_BM_ERROR') setErrmsg(t("Url error"))
-            if (err.id === 'GET_BM_ERROR') setErrmsg(t('No bookmarks found'))
-            // if (err.id === 'LOGIN_ERROR') setErrmsg(t('Incorrect email or password'))
-            if (err.id === 'LOGIN_ERROR') setErrmsg(t(err.msg.detail))
-            if (err.id === 'CATEGORY_ERROR') setErrmsg(t('Category already exists'))
-            if (err.id === 'DEL_CATEGORY_ERROR') setErrmsg(err.msg.detail)
-            if (err.id === 'SIGNUP_ERROR' && err.msg.email)
-                setErrmsg(err.msg.email[0]);
-            if (err.id === 'SIGNUP_ERROR' && err.msg.password)
-                setErrmsg(err.msg.password[0]);
-            if (err.id === 'SIGNUP_ERROR' && err.msg.password2)
-                setErrmsg(err.msg.password2[0]);
-            if (err.id === 'FILTER_ERROR') setErrmsg(err.msg.detail)
-            if (err.id === 'CATEGORY_NAME_ERROR') setErrmsg(t('Category name required'))
-            if (err.id === 'CATEGORY_NAME_TYPE_ERROR') setErrmsg(t("Category name cant't be category"));
-            if (err.id === 'VERIFY_EMAIL_ERROR') setErrmsg(t('Please provide correct email'))
-            if (err.id === 'DEL_USER_ERROR') setErrmsg(err.msg.detail)
-            if (err.id === 'LOGIN_FAIL') setErrmsg(err.msg)
-            if (err.id === 'USER_NOT_ACTIVE') setErrmsg(err.msg)
-            if(err.id ==='RELATED_VIDEOS_ERROR') setErrmsg(err.msg)
+        if (!err.status && !err.id) return
+        setOpen(true)
+        const detail = (v) =>
+            typeof v === 'string' ? v : v?.detail || ''
+        let m = ''
+        if (err.status === 500) m = t('Server error')
+        if (err.status === 504 || err.status === 422) m = detail(err.msg)
+        if (err.id === 'ADD_BM_ERROR') m = t('Url error')
+        if (err.id === 'GET_BM_ERROR')
+            m =
+                err.status === 0
+                    ? detail(err.msg)
+                    : t('No bookmarks found')
+        if (err.id === 'LOGIN_ERROR') {
+            const d = detail(err.msg)
+            m = d ? t(d) : ''
         }
+        if (err.id === 'CATEGORY_ERROR') m = t('Category already exists')
+        if (err.id === 'DEL_CATEGORY_ERROR') m = detail(err.msg)
+        if (err.id === 'SIGNUP_ERROR') {
+            if (err.msg?.email) m = err.msg.email[0]
+            if (err.msg?.password) m = err.msg.password[0]
+            if (err.msg?.password2) m = err.msg.password2[0]
+        }
+        if (err.id === 'FILTER_ERROR') m = detail(err.msg)
+        if (err.id === 'CATEGORY_NAME_ERROR') m = t('Category name required')
+        if (err.id === 'CATEGORY_NAME_TYPE_ERROR')
+            m = t("Category name cant't be category")
+        if (err.id === 'VERIFY_EMAIL_ERROR')
+            m = t('Please provide correct email')
+        if (err.id === 'DEL_USER_ERROR') m = detail(err.msg)
+        if (err.id === 'LOGIN_FAIL') m = detail(err.msg) || t('Login failed')
+        if (err.id === 'USER_NOT_ACTIVE')
+            m = detail(err.msg) || t('User not active')
+        if (err.id === 'RELATED_VIDEOS_ERROR') m = detail(err.msg)
+        if (!m) m = detail(err.msg) || (err.status ? t('Server error') : '')
+        if (m) setErrmsg(m)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data.bm, err.id, err.msg, err.status])
 
